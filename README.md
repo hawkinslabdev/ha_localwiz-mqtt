@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
 </p>
 
-LocalWiZ MQTT is a Home Assistant app that bridges WiZ lights to MQTT over the local network. The bridge discovers lights by UDP broadcast, publishes their state to MQTT, and publishes Home Assistant MQTT discovery configs. Each light is created in Home Assistant as an MQTT light with on/off and brightness. No WiZ cloud account is used.
+LocalWiZ MQTT is a Home Assistant add-on that connects your WiZ smart lights directly over your local Wi-Fi, with no WiZ cloud account required. It automatically scans your network to find your lights, sets them up in Home Assistant, and lets you control their power and brightness.
 
 ## Installation
 
