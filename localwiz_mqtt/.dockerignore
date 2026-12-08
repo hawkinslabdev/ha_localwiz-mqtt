@@ -49,3 +49,8 @@ docker-compose.yml
 ehthumbs.db
 Thumbs.db
 tests/
+README.md
+DOCS.md
+CHANGELOG.md
+icon.png
+logo.png

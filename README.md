@@ -1,7 +1,13 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hawkinslabdev/ha_localwiz-mqtt/refs/heads/main/localwiz_mqtt/icon.png" alt="Logo" width="120" height="120">
+</p>
+
 <h1 align="center">LocalWiZ MQTT for Home Assistant</h1>
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fhawkinslabdev%2Fha_localwiz-mqtt"><img src="https://img.shields.io/badge/Home_Assistant-Add_app_repository-41BDF5?logo=homeassistant&logoColor=white" alt="Add app repository"></a>
+  <a href="https://github.com/hawkinslabdev/ha_localwiz-mqtt/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/hawkinslabdev/ha_localwiz-mqtt/tests.yml?branch=main&label=tests" alt="Tests"></a>
+  <a href="https://github.com/hawkinslabdev/ha_localwiz-mqtt/releases"><img src="https://img.shields.io/github/v/release/hawkinslabdev/ha_localwiz-mqtt" alt="Release"></a>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
 </p>
 
@@ -120,6 +126,10 @@ Run the tests inside the app image:
 podman build -t localwiz-mqtt ./localwiz_mqtt
 podman run --rm -v ./localwiz_mqtt/tests:/app/tests:ro,Z --entrypoint python localwiz-mqtt tests/test_main.py
 ```
+
+The **Tests** workflow runs the tests, the Home Assistant app linter and an image build for `amd64` and `arm64` on every push.
+
+The **Release** workflow is started manually with a version number. The workflow runs the tests, sets `version` in `localwiz_mqtt/config.yaml`, adds the commit subjects to `localwiz_mqtt/CHANGELOG.md`, commits and tags `v<version>` on `main`, and publishes a GitHub release. Home Assistant offers the update when `version` changes.
 
 # License
 
