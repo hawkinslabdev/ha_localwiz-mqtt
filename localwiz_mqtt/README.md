@@ -1,6 +1,6 @@
 # LocalWiZ MQTT
 
-Local control of WiZ lights over MQTT, without the WiZ cloud.
+Manage WiZ smart lights locally without the cloud using MQTT messaging.
 
 The app discovers WiZ lights on the local network by UDP broadcast and publishes them to Home Assistant through MQTT discovery. Each light is created as an MQTT light with on/off and brightness.
 
