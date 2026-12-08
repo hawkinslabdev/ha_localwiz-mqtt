@@ -48,3 +48,4 @@ docker-compose.yml
 .Trashes
 ehthumbs.db
 Thumbs.db
+tests/
