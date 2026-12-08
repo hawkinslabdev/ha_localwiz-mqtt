@@ -203,9 +203,10 @@ class MQTTClient:
             logger.info("Connected to MQTT broker")
             client.publish(self.status_topic, "online", qos=1, retain=True)
             client.subscribe(f"{self.ha_prefix}/status", qos=1)
-            # Re-announce after a reconnect: the broker may have lost retained configs.
+            # Re-announce and republish after a reconnect: the broker may have lost retained messages.
             self.announced.clear()
-            self._announce_all()
+            if self.lights:
+                self.publish_lights(list(self.lights.values()))
             # Subscribe to command topics
             command_topic = f"{self.base_topic}/+/set/#"  # Subscribe to all set commands
             group_command_topic = f"{self.base_topic}/groups/+/set/#"  # Group set commands
@@ -438,14 +439,15 @@ class MQTTClient:
 
     def publish_lights(self, lights: List[LightInfo]) -> None:
         """Publish discovered lights to MQTT topics."""
-        if not self.connected or not hasattr(self, 'client') or not self.client.is_connected():
-            logger.warning("Not connected to MQTT broker. Cannot publish lights.")
-            return
-            
-        # Update our internal registry of lights
+        # Update the registry first, so commands use the current IP even while the broker is unreachable.
         for light in lights:
             self.lights[light.mac.replace(':', '').lower()] = light
-            
+
+        if not self.client.is_connected():
+            logger.warning("Not connected to MQTT broker. Cannot publish lights.")
+            return
+
+
         try:
             logger.debug(f"Publishing {len(lights)} lights to MQTT")
             
@@ -756,11 +758,10 @@ async def discover_lights(previous_lights: Dict[str, LightInfo] = None) -> List[
             logger.debug(f"  Brightness: {light_info.brightness}%" if light_info.brightness is not None else "  Brightness: N/A")
             logger.debug(f"  Color: {light_info.color}" if light_info.color else "  Color: White")
             
-            # Close the connection to prevent resource warnings
-            await bulb.async_close()
-            
         except Exception as e:
             logger.error(f"  Error getting state for bulb {bulb.ip}: {e}")
+        finally:
+            await bulb.async_close()
     
     # Handle lights that were known previously but did not respond this cycle.
     # A light stays "online" through up to `offline_after` consecutive misses so a
@@ -911,7 +912,7 @@ async def main_loop():
                     # Update our previous_lights dictionary with the current state
                     previous_lights = {light.mac.lower(): light for light in lights}
                     
-                    if mqtt_client and mqtt_client.connected:
+                    if mqtt_client:
                         mqtt_client.publish_lights(lights)
                 except Exception as e:
                     logger.error(f"Error during discovery: {e}")

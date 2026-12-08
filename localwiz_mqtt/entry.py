@@ -4,11 +4,12 @@ Outside Home Assistant (Docker Compose) there is no /data/options.json and the .
 """
 import json
 import os
-import socket
 import urllib.error
 import urllib.request
 
 OPTIONS_FILE = "/data/options.json"
+# Hostname of the Mosquitto broker app; resolvable from host-network apps.
+DEFAULT_BROKER = "core-mosquitto"
 # Host-network apps may resolve "supervisor" through the LAN DNS; 172.30.32.2 is the Supervisor on the hassio network.
 SERVICE_URLS = ("http://supervisor/services/mqtt", "http://172.30.32.2/services/mqtt")
 
@@ -40,15 +41,8 @@ def mqtt_service():
             print(f"MQTT service lookup at {url} failed: {e}", flush=True)
     if not data:
         return {}
-    host = data.get("host")
-    if host:
-        try:
-            socket.gethostbyname(host)
-        except OSError:
-            # Host-network apps cannot resolve internal app hostnames; the Mosquitto app listens on the host.
-            host = "127.0.0.1"
     return {
-        "mqtt_broker": host,
+        "mqtt_broker": data.get("host"),
         "mqtt_port": data.get("port"),
         "mqtt_username": data.get("username"),
         "mqtt_password": data.get("password"),
@@ -57,7 +51,8 @@ def mqtt_service():
 
 def build_env(options, service):
     """Map options to environment variables. Non-empty options override the MQTT service settings."""
-    merged = {k: v for k, v in service.items() if v not in ("", None)}
+    merged = {"mqtt_broker": DEFAULT_BROKER} if options else {}
+    merged.update({k: v for k, v in service.items() if v not in ("", None)})
     merged.update({k: v for k, v in options.items() if v not in ("", None)})
     return {key.upper(): str(value) for key, value in merged.items()}
 
@@ -68,11 +63,7 @@ if __name__ == "__main__":
     env = build_env(options, service)
     os.environ.update(env)
     if options:
-        if options.get("mqtt_broker"):
-            source = "app options"
-        elif service:
-            source = "Home Assistant MQTT service"
-        else:
-            source = "defaults; set the MQTT options on the Configuration tab"
-        print(f"MQTT broker {env.get('MQTT_BROKER', 'localhost')}:{env.get('MQTT_PORT', '1883')} from {source}", flush=True)
+        print(f"MQTT broker {env['MQTT_BROKER']}:{env.get('MQTT_PORT', '1883')}", flush=True)
+        if not env.get("MQTT_USERNAME"):
+            print("No MQTT username. Set mqtt_username and mqtt_password on the Configuration tab.", flush=True)
     os.execvp("python", ["python", "main.py"])

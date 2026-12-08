@@ -11,35 +11,39 @@
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
 </p>
 
-LocalWiZ MQTT is a Home Assistant add-on that connects your WiZ smart lights directly over your local Wi-Fi, with no WiZ cloud account required. It automatically scans your network to find your lights, sets them up in Home Assistant, and lets you control their power and brightness.
+LocalWiZ MQTT is a Home Assistant app that controls WiZ lights over your own network, without a WiZ account or the WiZ cloud. The app finds your WiZ lights by itself and adds them to Home Assistant with on/off and brightness.
 
 ## Installation
 
-Installation uses the Home Assistant app store with a custom repository. The button below adds the repository.
-
 [![Open your Home Assistant instance and add an app repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fhawkinslabdev%2Fha_localwiz-mqtt)
 
-1. Select the button above, or open **Settings** > **Apps** > **App store** > **⋮** > **Repositories** and add `https://github.com/hawkinslabdev/ha_localwiz-mqtt`.
-2. Install **LocalWiZ MQTT**.
-3. Start the app. The app reads the broker settings from the Mosquitto broker app and discovers lights by limited broadcast. Discovered lights appear under **Settings** > **Devices & services** > **MQTT**.
+1. Install and start the **Mosquitto broker** app, if you do not have it yet.
+2. Select the button above, or open **Settings** > **Apps** > **App store** > **⋮** > **Repositories** and add `https://github.com/hawkinslabdev/ha_localwiz-mqtt`.
+3. Install **LocalWiZ MQTT**.
+4. Create a Home Assistant user for the app under **Settings** > **People** > **Users** (turn on **Advanced mode** in your profile if you do not see **Users**).
+5. On the **Configuration** tab of the app, enter that username and password in `mqtt_username` and `mqtt_password`.
+6. Start the app.
+
+Your lights appear under **Settings** > **Devices & services** > **MQTT** within 30 seconds.
 
 ## Requirements
 
-- Home Assistant OS or Supervised, with the Mosquitto broker app and the MQTT integration.
-- Home Assistant and the WiZ lights are on the same local network. The app uses host networking for UDP broadcast.
-- Client isolation (guest networks, IoT VLANs) blocks discovery broadcasts.
-- The WiZ lights accept local UDP commands. Lights that reject local commands report state, but on/off and brightness commands fail with `Invalid params` in the app log.
+- Home Assistant OS or Supervised, with the Mosquitto broker app.
+- WiZ lights on the same network as Home Assistant. Guest networks and separate IoT networks block the search for lights.
+- WiZ lights that accept commands from the local network.
 
 ## Configuration
 
+Only `mqtt_username` and `mqtt_password` are needed. The **Documentation** tab of the app describes every option.
+
 | Option | Default | Description |
 | --- | --- | --- |
-| `mqtt_broker`, `mqtt_port` | empty | MQTT broker. Empty: broker of the Home Assistant MQTT service |
-| `mqtt_username`, `mqtt_password` | empty | MQTT credentials. Empty: credentials of the Home Assistant MQTT service |
-| `mqtt_topic` | `wiz/lights` | Base topic for all bridge topics |
-| `broadcast_addresses` | empty | Comma-separated broadcast addresses, for example `192.168.1.255`. Empty: `255.255.255.255` |
-| `discovery_interval` | `30` | Seconds between discovery scans (minimum 10) |
-| `offline_after_misses` | `3` | Consecutive missed scans before a light is reported offline |
+| `mqtt_username`, `mqtt_password` | empty | Login of a Home Assistant user |
+| `mqtt_broker`, `mqtt_port` | `core-mosquitto`, `1883` | MQTT broker |
+| `mqtt_topic` | `wiz/lights` | Start of all MQTT topics |
+| `broadcast_addresses` | `255.255.255.255` | Where to search for lights, for example `192.168.20.255` for lights on another network |
+| `discovery_interval` | `30` | Seconds between searches (minimum 10) |
+| `offline_after_misses` | `3` | Missed searches before a light is shown as unavailable |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` |
 
 <details>

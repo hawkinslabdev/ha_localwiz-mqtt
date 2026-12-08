@@ -1,29 +1,60 @@
 # LocalWiZ MQTT
 
-## Installation
+## Setup
 
-1. Install the Mosquitto broker app and the MQTT integration, if not installed.
-2. Start the app. No configuration is required.
+### Step 1: Install the Mosquitto broker
 
-The app reads the broker address and credentials from the Home Assistant MQTT service (the Mosquitto broker app) and discovers lights by limited broadcast (`255.255.255.255`) on the default network interface.
+Skip this step if the **Mosquitto broker** app is already installed and running.
 
-Discovered lights appear under **Settings** > **Devices & services** > **MQTT** with the name `WiZ <last 6 MAC characters>`.
+1. Open **Settings** > **Apps** > **App store**.
+2. Install **Mosquitto broker** and start it.
+3. Home Assistant shows a new **MQTT** integration under **Settings** > **Devices & services**. Select **Add**.
+
+### Step 2: Create a user for this app
+
+The app logs in to Mosquitto with a Home Assistant user.
+
+1. Open **Settings** > **People** > **Users**. If you do not see **Users**, turn on **Advanced mode** in your profile first.
+2. Select **Add user**.
+3. Enter the name `wiz` and a long password. Leave the other settings as they are.
+4. Select **Create**.
+
+### Step 3: Configure and start this app
+
+1. Open the **Configuration** tab of this app.
+2. Enter the username and password from step 2 in `mqtt_username` and `mqtt_password`.
+3. Select **Save**.
+4. Open the **Info** tab and select **Start**.
+
+### Step 4: Check that it works
+
+Open the **Log** tab. You should see:
+
+```
+Connected to MQTT broker
+Discovered new light: 444f8e4f7688 at 192.168.2.198
+Published Home Assistant discovery config for light 444f8e4f7688
+```
+
+Your lights are now under **Settings** > **Devices & services** > **MQTT**, named `WiZ` followed by the last 6 characters of the light's MAC address. New lights are found within 30 seconds.
 
 ## Configuration
 
+You only need to fill in `mqtt_username` and `mqtt_password`. Leave everything else as it is unless you have a reason to change it.
+
 | Option | Default | Description |
 | --- | --- | --- |
-| `mqtt_broker` | empty | MQTT broker host. Empty: broker of the Home Assistant MQTT service. |
-| `mqtt_port` | empty | MQTT broker port. Empty: port of the Home Assistant MQTT service. |
-| `mqtt_username` | empty | MQTT username. Empty: credentials of the Home Assistant MQTT service. |
-| `mqtt_password` | empty | MQTT password. |
-| `mqtt_topic` | `wiz/lights` | Base topic for all bridge topics. |
-| `broadcast_addresses` | empty | Comma-separated broadcast addresses, for example `192.168.1.255,192.168.20.255`. Empty: `255.255.255.255`. |
-| `discovery_interval` | `30` | Seconds between discovery scans. Minimum: 10. |
-| `offline_after_misses` | `3` | Consecutive missed scans before a light is reported offline. |
-| `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. |
+| `mqtt_username` | empty | Username of the Home Assistant user from step 2. |
+| `mqtt_password` | empty | Password of that user. |
+| `mqtt_broker` | `core-mosquitto` | Address of the MQTT broker. Change only if you use a broker other than the Mosquitto broker app. |
+| `mqtt_port` | `1883` | Port of the MQTT broker. |
+| `mqtt_topic` | `wiz/lights` | Start of all MQTT topics of this app. |
+| `broadcast_addresses` | `255.255.255.255` | Where the app searches for lights. Change only if your lights are on a different network than Home Assistant, for example `192.168.20.255` for lights at `192.168.20.x`. Separate multiple addresses with commas. |
+| `discovery_interval` | `30` | Seconds between searches for lights. Minimum: 10. |
+| `offline_after_misses` | `3` | How many searches in a row a light may not answer before Home Assistant shows it as unavailable. |
+| `log_level` | `INFO` | How much the app writes to the log: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. |
 
-Set `broadcast_addresses` if WiZ lights are on a network other than the default network interface of Home Assistant. The broadcast address of a `/24` network is the network address with `255` as the last number. Example: lights at `192.168.20.x` use `192.168.20.255`. Options set on the **Configuration** tab override the MQTT service settings.
+If `mqtt_username` is empty, the app asks Home Assistant for the Mosquitto login. This does not work on every system; the log then shows `Service not enabled`. Fill in `mqtt_username` and `mqtt_password` to fix this.
 
 ## Home Assistant entities
 
@@ -53,10 +84,12 @@ All published topics are retained.
 
 ## Troubleshooting
 
-| Log message | Cause | Action |
+| Log message | Cause | Fix |
 | --- | --- | --- |
-| `No WiZ lights responded to discovery this cycle` | No light answered the broadcast. | Check `broadcast_addresses`. Check that the lights and Home Assistant are on the same network without client isolation. |
-| `Light at <ip> rejected command '<action>': ... Invalid params` | The light rejects local control commands. State is still read. | Check the local communication setting of the light in the WiZ app. |
-| `Unexpected MQTT disconnection` | The broker closed the connection. | The app reconnects. Check the broker log and the MQTT credentials. |
+| `Failed to connect to MQTT broker with code: Not authorized` | Wrong or missing username or password. | Check `mqtt_username` and `mqtt_password`. Use a Home Assistant user, see step 2. |
+| `No MQTT username` | `mqtt_username` is empty and Home Assistant did not provide a login. | Fill in `mqtt_username` and `mqtt_password`. |
+| `No WiZ lights responded to discovery this cycle` | No light answered. | Check that the lights have power and are on the same network as Home Assistant. Guest networks and separate IoT networks block the search; set `broadcast_addresses` for those. |
+| `Light at <ip> rejected command '<action>': ... Invalid params` | The light does not accept commands from the local network. | Turn on local communication for the light in the WiZ app. |
+| `Unexpected MQTT disconnection` | Mosquitto was restarted or is unreachable. | Nothing. The app reconnects by itself. |
 
-Set `log_level` to `DEBUG` to log every discovery scan and the raw light state.
+A light that gets a new IP address is found again at the next search. Set `log_level` to `DEBUG` to see every search in the log.

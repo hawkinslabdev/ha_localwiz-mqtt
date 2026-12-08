@@ -1,20 +1,18 @@
 # LocalWiZ MQTT
 
-Manage WiZ smart lights locally without the cloud using MQTT messaging.
+Control your WiZ lights from Home Assistant over your own network. No WiZ account or cloud needed.
 
-The app discovers WiZ lights on the local network by UDP broadcast and publishes them to Home Assistant through MQTT discovery. Each light is created as an MQTT light with on/off and brightness.
+The app finds your WiZ lights by itself and adds them to Home Assistant. You can turn them on and off and change the brightness.
 
-## Features
+## What you need
 
-- Automatic discovery of WiZ lights and of the Mosquitto broker. No configuration is required.
-- Home Assistant MQTT discovery: lights appear under **Settings** > **Devices & services** > **MQTT**.
-- State is read back from the light after every command.
-- Lights are reported unavailable after a configurable number of missed discovery scans.
-- No WiZ cloud account.
+- The **Mosquitto broker** app, installed and running.
+- WiZ lights on the same Wi-Fi network as Home Assistant.
 
-## Requirements
+## Setup in short
 
-- The Mosquitto broker app. The app reads the broker address and credentials from it.
-- WiZ lights on the same network as Home Assistant that accept local UDP commands.
+1. Create a Home Assistant user for this app.
+2. Enter that username and password on the **Configuration** tab.
+3. Start the app.
 
-The **Documentation** tab describes the configuration options, MQTT topics and troubleshooting.
+The **Documentation** tab explains each step.
