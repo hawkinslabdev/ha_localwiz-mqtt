@@ -44,15 +44,11 @@ from pywizlight import discovery, wizlight, PilotBuilder
 load_dotenv()
 
 def get_broadcast_addresses():
-    """Get broadcast addresses from environment variable or use defaults."""
-    default_addresses = [
-        "10.102.255.255",  # Your specific network
-    ]
-    
+    """Return BROADCAST_ADDRESSES as a list. Default: limited broadcast on the default interface."""
     env_addresses = os.getenv('BROADCAST_ADDRESSES')
     if env_addresses:
-        return [addr.strip() for addr in env_addresses.split(',')]
-    return default_addresses
+        return [addr.strip() for addr in env_addresses.split(',') if addr.strip()]
+    return ["255.255.255.255"]
 
 def _normalize_mac(mac: str) -> str:
     """Normalize a MAC address to lowercase without separators (matches light registry keys)."""

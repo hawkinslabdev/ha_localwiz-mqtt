@@ -21,12 +21,11 @@ Installation uses the Home Assistant app store with a custom repository. The but
 
 1. Select the button above, or open **Settings** > **Apps** > **App store** > **⋮** > **Repositories** and add `https://github.com/hawkinslabdev/ha_localwiz-mqtt`.
 2. Install **LocalWiZ MQTT**.
-3. On the **Configuration** tab, set `broadcast_addresses` and the MQTT username and password.
-4. Start the app. Discovered lights appear under **Settings** > **Devices & services** > **MQTT**.
+3. Start the app. The app reads the broker settings from the Mosquitto broker app and discovers lights by limited broadcast. Discovered lights appear under **Settings** > **Devices & services** > **MQTT**.
 
 ## Requirements
 
-- Home Assistant OS or Supervised, with the MQTT integration and an MQTT broker (the Mosquitto broker app is reachable as `core-mosquitto`).
+- Home Assistant OS or Supervised, with the Mosquitto broker app and the MQTT integration.
 - Home Assistant and the WiZ lights are on the same local network. The app uses host networking for UDP broadcast.
 - Client isolation (guest networks, IoT VLANs) blocks discovery broadcasts.
 - The WiZ lights accept local UDP commands. Lights that reject local commands report state, but on/off and brightness commands fail with `Invalid params` in the app log.
@@ -35,11 +34,10 @@ Installation uses the Home Assistant app store with a custom repository. The but
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `mqtt_broker` | `core-mosquitto` | MQTT broker host |
-| `mqtt_port` | `1883` | MQTT broker port |
-| `mqtt_username`, `mqtt_password` | empty | MQTT credentials |
+| `mqtt_broker`, `mqtt_port` | empty | MQTT broker. Empty: broker of the Home Assistant MQTT service |
+| `mqtt_username`, `mqtt_password` | empty | MQTT credentials. Empty: credentials of the Home Assistant MQTT service |
 | `mqtt_topic` | `wiz/lights` | Base topic for all bridge topics |
-| `broadcast_addresses` | required | Comma-separated LAN broadcast addresses, for example `192.168.1.255` |
+| `broadcast_addresses` | empty | Comma-separated broadcast addresses, for example `192.168.1.255`. Empty: `255.255.255.255` |
 | `discovery_interval` | `30` | Seconds between discovery scans (minimum 10) |
 | `offline_after_misses` | `3` | Consecutive missed scans before a light is reported offline |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` |

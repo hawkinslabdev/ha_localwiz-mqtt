@@ -11,23 +11,19 @@ host_network: true
 services:
   - mqtt:need
 options:
-  mqtt_broker: core-mosquitto
-  mqtt_port: 1883
-  mqtt_username: ""
-  mqtt_password: ""
   mqtt_topic: wiz/lights
-  # required: your LAN broadcast address, e.g. 192.168.1.255
-  broadcast_addresses: null
   discovery_interval: 30
   offline_after_misses: 3
   log_level: INFO
 schema:
-  mqtt_broker: str
-  mqtt_port: port
+  # Empty MQTT options use the broker of the Home Assistant MQTT service.
+  mqtt_broker: str?
+  mqtt_port: port?
   mqtt_username: str?
   mqtt_password: password?
   mqtt_topic: str
-  broadcast_addresses: str
+  # Empty: limited broadcast (255.255.255.255) on the default interface.
+  broadcast_addresses: str?
   discovery_interval: int(10,)
   offline_after_misses: int(1,)
   log_level: list(DEBUG|INFO|WARNING|ERROR|CRITICAL)

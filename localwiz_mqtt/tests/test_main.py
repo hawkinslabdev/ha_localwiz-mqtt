@@ -1,15 +1,14 @@
 import json
 import os
-import subprocess
 import sys
-import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import entry  # noqa: E402
 import main  # noqa: E402
-
-APP_DIR = Path(__file__).resolve().parent.parent
 
 
 def make_client():
@@ -43,17 +42,61 @@ def test_discovery_config_omits_unknown_firmware():
     assert config["device"]["model"] == "WiZ light"
 
 
-def test_entry_maps_options_to_environment():
-    with tempfile.TemporaryDirectory() as tmp:
-        options = Path(tmp) / "options.json"
-        options.write_text(json.dumps({"mqtt_broker": "core-mosquitto", "mqtt_port": 1883, "mqtt_username": ""}))
-        script = (APP_DIR / "entry.py").read_text()
-        script = script.replace("/data/options.json", str(options))
-        script = script.replace('os.execvp("python", ["python", "main.py"])',
-                                'print(json.dumps({k: os.environ.get(k) for k in ["MQTT_BROKER", "MQTT_PORT", "MQTT_USERNAME"]}))')
-        env = {k: v for k, v in os.environ.items() if not k.startswith("MQTT_")}
-        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, env=env, check=True)
-        assert json.loads(result.stdout) == {"MQTT_BROKER": "core-mosquitto", "MQTT_PORT": "1883", "MQTT_USERNAME": None}
+def test_build_env_prefers_options_over_service():
+    env = entry.build_env(
+        {"mqtt_broker": "", "mqtt_username": "app", "discovery_interval": 30},
+        {"mqtt_broker": "127.0.0.1", "mqtt_port": 1883, "mqtt_username": "addons", "mqtt_password": "secret"},
+    )
+    assert env == {"MQTT_BROKER": "127.0.0.1", "MQTT_PORT": "1883", "MQTT_USERNAME": "app",
+                   "MQTT_PASSWORD": "secret", "DISCOVERY_INTERVAL": "30"}
+
+
+def test_read_options_returns_empty_without_file():
+    assert entry.read_options("/nonexistent/options.json") == {}
+
+
+def test_mqtt_service_requires_supervisor_token():
+    os.environ.pop("SUPERVISOR_TOKEN", None)
+    assert entry.mqtt_service() == {}
+
+
+def test_mqtt_service_reads_supervisor_and_falls_back_to_localhost():
+    seen = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen["auth"] = self.headers.get("Authorization")
+            body = json.dumps({"result": "ok", "data": {"host": "core-mosquitto.invalid", "port": 1883,
+                                                        "username": "addons", "password": "secret"}}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.handle_request, daemon=True).start()
+    os.environ["SUPERVISOR_TOKEN"] = "token"
+    entry.SERVICE_URL = f"http://127.0.0.1:{server.server_port}/services/mqtt"
+    try:
+        assert entry.mqtt_service() == {"mqtt_broker": "127.0.0.1", "mqtt_port": 1883,
+                                        "mqtt_username": "addons", "mqtt_password": "secret"}
+        assert seen["auth"] == "Bearer token"
+    finally:
+        os.environ.pop("SUPERVISOR_TOKEN", None)
+        server.server_close()
+
+
+def test_broadcast_addresses_default_to_limited_broadcast():
+    os.environ.pop("BROADCAST_ADDRESSES", None)
+    assert main.get_broadcast_addresses() == ["255.255.255.255"]
+    os.environ["BROADCAST_ADDRESSES"] = "192.168.2.255, ,10.0.0.255"
+    try:
+        assert main.get_broadcast_addresses() == ["192.168.2.255", "10.0.0.255"]
+    finally:
+        os.environ.pop("BROADCAST_ADDRESSES")
 
 
 if __name__ == "__main__":

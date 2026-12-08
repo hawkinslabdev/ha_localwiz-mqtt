@@ -3,9 +3,9 @@
 ## Installation
 
 1. Install the Mosquitto broker app and the MQTT integration, if not installed.
-2. Create a Home Assistant user for the app under **Settings** > **People** > **Users**. Mosquitto accepts Home Assistant users as MQTT credentials.
-3. On the **Configuration** tab, set `broadcast_addresses`, `mqtt_username` and `mqtt_password`.
-4. Start the app.
+2. Start the app. No configuration is required.
+
+The app reads the broker address and credentials from the Home Assistant MQTT service (the Mosquitto broker app) and discovers lights by limited broadcast (`255.255.255.255`) on the default network interface.
 
 Discovered lights appear under **Settings** > **Devices & services** > **MQTT** with the name `WiZ <last 6 MAC characters>`.
 
@@ -13,17 +13,17 @@ Discovered lights appear under **Settings** > **Devices & services** > **MQTT** 
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `mqtt_broker` | `core-mosquitto` | MQTT broker host. |
-| `mqtt_port` | `1883` | MQTT broker port. |
-| `mqtt_username` | empty | MQTT username. |
+| `mqtt_broker` | empty | MQTT broker host. Empty: broker of the Home Assistant MQTT service. |
+| `mqtt_port` | empty | MQTT broker port. Empty: port of the Home Assistant MQTT service. |
+| `mqtt_username` | empty | MQTT username. Empty: credentials of the Home Assistant MQTT service. |
 | `mqtt_password` | empty | MQTT password. |
 | `mqtt_topic` | `wiz/lights` | Base topic for all bridge topics. |
-| `broadcast_addresses` | required | Comma-separated broadcast addresses of the networks with WiZ lights, for example `192.168.1.255`. |
+| `broadcast_addresses` | empty | Comma-separated broadcast addresses, for example `192.168.1.255,192.168.20.255`. Empty: `255.255.255.255`. |
 | `discovery_interval` | `30` | Seconds between discovery scans. Minimum: 10. |
 | `offline_after_misses` | `3` | Consecutive missed scans before a light is reported offline. |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. |
 
-The broadcast address of a `/24` network is the network address with `255` as the last number. Example: Home Assistant at `192.168.2.10` uses `192.168.2.255`.
+Set `broadcast_addresses` if WiZ lights are on a network other than the default network interface of Home Assistant. The broadcast address of a `/24` network is the network address with `255` as the last number. Example: lights at `192.168.20.x` use `192.168.20.255`. Options set on the **Configuration** tab override the MQTT service settings.
 
 ## Home Assistant entities
 
