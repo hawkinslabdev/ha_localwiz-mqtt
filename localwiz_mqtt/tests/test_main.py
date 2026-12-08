@@ -60,7 +60,7 @@ def test_mqtt_service_requires_supervisor_token():
     assert entry.mqtt_service() == {}
 
 
-def test_mqtt_service_reads_supervisor_and_falls_back_to_localhost():
+def test_mqtt_service_falls_back_to_second_url_and_localhost():
     seen = {}
 
     class Handler(BaseHTTPRequestHandler):
@@ -79,7 +79,7 @@ def test_mqtt_service_reads_supervisor_and_falls_back_to_localhost():
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.handle_request, daemon=True).start()
     os.environ["SUPERVISOR_TOKEN"] = "token"
-    entry.SERVICE_URL = f"http://127.0.0.1:{server.server_port}/services/mqtt"
+    entry.SERVICE_URLS = ("http://127.0.0.1:1/services/mqtt", f"http://127.0.0.1:{server.server_port}/services/mqtt")
     try:
         assert entry.mqtt_service() == {"mqtt_broker": "127.0.0.1", "mqtt_port": 1883,
                                         "mqtt_username": "addons", "mqtt_password": "secret"}
