@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- fix: retry mqtt service lookup on supervisor ip and log the error body
+
 ## 0.2.0
 
 - feat: read mqtt broker from home assistant and default to limited broadcast
