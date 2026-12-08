@@ -6,8 +6,6 @@ url: https://github.com/hawkinslabdev/ha_localwiz-mqtt
 arch:
   - amd64
   - aarch64
-startup: application
-boot: auto
 # UDP broadcast discovery needs the host network
 host_network: true
 services:
