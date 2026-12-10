@@ -1,5 +1,5 @@
 name: LocalWiZ MQTT
-version: "0.2.1"
+version: "0.2.2"
 slug: localwiz_mqtt
 description: Manage WiZ smart lights locally without the cloud using MQTT messaging.
 url: https://github.com/hawkinslabdev/ha_localwiz-mqtt
