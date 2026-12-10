@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /localwiz_mqtt
+    schedule:
+      interval: weekly
+    ignore:
+      # Pinned in pyproject.toml: 0.6.5 breaks on/off state detection
+      - dependency-name: pywizlight
+  - package-ecosystem: docker
+    directory: /localwiz_mqtt
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
