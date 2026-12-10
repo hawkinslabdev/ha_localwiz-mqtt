@@ -8,7 +8,7 @@
   <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fhawkinslabdev%2Fha_localwiz-mqtt"><img src="https://img.shields.io/badge/Home_Assistant-Add_app_repository-41BDF5?logo=homeassistant&logoColor=white" alt="Add app repository"></a>
   <a href="https://github.com/hawkinslabdev/ha_localwiz-mqtt/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/hawkinslabdev/ha_localwiz-mqtt/tests.yml?branch=main&label=tests" alt="Tests"></a>
   <a href="https://github.com/hawkinslabdev/ha_localwiz-mqtt/releases"><img src="https://img.shields.io/github/v/release/hawkinslabdev/ha_localwiz-mqtt" alt="Release"></a>
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
+  <img src="https://img.shields.io/badge/license-EUPL--1.2-blue.svg" alt="License">
 </p>
 
 LocalWiZ MQTT is a Home Assistant app that controls WiZ lights over your own network, without a WiZ account or the WiZ cloud. The app finds your WiZ lights by itself and adds them to Home Assistant with on/off and brightness.
@@ -135,4 +135,4 @@ The **Release** workflow is started manually with a version number. The workflow
 
 # License
 
-MIT, as stated by the upstream project [jussikin/localwiz-mqtt](https://github.com/jussikin/localwiz-mqtt). The upstream repository contains no LICENSE file.
+[EUPL-1.2](LICENSE). This project started from [jussikin/localwiz-mqtt](https://github.com/jussikin/localwiz-mqtt), which is MIT-licensed, and is now developed independently.
