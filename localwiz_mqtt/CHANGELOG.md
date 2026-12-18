@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- chore(deps): bump python from 3.13-slim to 3.15-slim in /localwiz_mqtt
+
 ## 0.2.2
 
 - fix: keep lights reachable across ip changes and broker restarts, default broker to core-mosquitto
